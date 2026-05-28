@@ -3,20 +3,21 @@
 /*                                                        :::      ::::::::   */
 /*   server.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rsao-pay <rsao-pay@student.42lisboa.com    +#+  +:+       +#+        */
+/*   By: rsao-pay <rsao-pay@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/17 18:34:55 by rsao-pay          #+#    #+#             */
-/*   Updated: 2026/05/17 22:26:19 by rsao-pay         ###   ########.fr       */
+/*   Updated: 2026/05/28 11:17:27 by rsao-pay         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/minitalk.h"
+#include "minitalk.h"
 
-static void	handle_signal(int signal)
+static void	handle_signal(int signal, siginfo_t *info, void *context)
 {
 	static unsigned char	c;
 	static int				i;
 
+	(void)context;
 	c |= (signal == SIGUSR1);
 	i++;
 	if (i == 8)
@@ -30,17 +31,25 @@ static void	handle_signal(int signal)
 	}
 	else
 		c <<= 1;
+	if (signal == SIGUSR1)
+		kill(info->si_pid, SIGUSR1);
+	else if (signal == SIGUSR2)
+		kill(info->si_pid, SIGUSR2);
 }
 
 int	main(void)
 {
-	pid_t	pid;
+	struct sigaction	sa;
+	pid_t				pid;
 
 	pid = getpid();
+	sa.sa_sigaction = &handle_signal;
+	sa.sa_flags = SA_SIGINFO;
+	sigemptyset(&sa.sa_mask);
 	ft_printf("\033[2J\033[H");
 	ft_printf("server pid: %d\n", pid);
-	signal(SIGUSR1, &handle_signal);
-	signal(SIGUSR2, &handle_signal);
+	sigaction(SIGUSR1, &sa, NULL);
+	sigaction(SIGUSR2, &sa, NULL);
 	while (1)
 		pause();
 }

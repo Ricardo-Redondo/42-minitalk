@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   client.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rsao-pay <rsao-pay@student.42lisboa.com    +#+  +:+       +#+        */
+/*   By: rsao-pay <rsao-pay@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/17 18:34:32 by rsao-pay          #+#    #+#             */
-/*   Updated: 2026/05/17 22:26:27 by rsao-pay         ###   ########.fr       */
+/*   Updated: 2026/05/28 11:17:24 by rsao-pay         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/minitalk.h"
+#include "minitalk.h"
 
 static void	send_signal(pid_t pid, char *msg)
 {
@@ -31,16 +31,23 @@ static void	send_signal(pid_t pid, char *msg)
 				kill(pid, SIGUSR1);
 			else
 				kill(pid, SIGUSR2);
-			usleep(42);
+			usleep(420);
 		}
 		i++;
 	}
+}
+
+static void	handle_signal(int signal)
+{
+	(void)signal; // idk what to put here, i dont want to print anything
 }
 
 int	main(int argc, char **argv)
 {
 	pid_t	pid;
 
+	signal(SIGUSR1, &handle_signal);
+	signal(SIGUSR2, &handle_signal);
 	if (argc == 3)
 	{
 		if (!ft_isnum(argv[1]))
